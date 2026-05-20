@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Desk Exercise · 15 min</title>
+<style>
+  :root {
+    --bg:        #f4f1ed;
+    --surface:   #ffffff;
+    --surface2:  #ece8e2;
+    --border:    #ddd7cf;
+    --text:      #1a1714;
+    --muted:     #8c8078;
+    --stretch:   #16a34a;
+    --strengthen:#2563eb;
+    --mobility:  #7c3aed;
+    --relax:     #ea580c;
+    --rest:      #64748b;
+    --r:         14px;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px 16px 48px;
+    gap: 12px;
+  }
+
+  header { text-align: center; padding: 4px 0 8px; }
+  header h1 { font-size: 1.15rem; font-weight: 700; letter-spacing: 0.3px; }
+  header p  { color: var(--muted); font-size: 0.78rem; margin-top: 3px; }
+
+  .container { width: 100%; max-width: 440px; display: flex; flex-direction: column; gap: 12px; }
+
+  /* ── Timer card ── */
+  .timer-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    padding: 28px 20px 24px;
+    text-align: center;
+    scroll-margin-top: 12px;
+  }
+
+  .ring-wrap {
+    position: relative; width: 160px; height: 160px; margin: 0 auto 20px;
+  }
+  .ring-wrap svg { transform: rotate(-90deg); }
+  .ring-bg { fill: none; stroke: var(--surface2); stroke-width: 9; }
+  .ring-fg { fill: none; stroke-width: 9; stroke-linecap: round; transition: stroke-dashoffset 1s linear, stroke 0.4s; }
+  .ring-text {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+  }
+  .ring-seconds { font-size: 2.6rem; font-weight: 800; line-height: 1; }
+  .ring-unit    { font-size: 0.65rem; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-top: 2px; }
+
+  .ex-badge {
+    display: inline-block; padding: 2px 11px; border-radius: 99px;
+    font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 7px;
+  }
+  .b-stretch   { background: rgba(22,163,74,.12);  color: var(--stretch);   }
+  .b-strengthen{ background: rgba(37,99,235,.12);  color: var(--strengthen);}
+  .b-mobility  { background: rgba(124,58,237,.12); color: var(--mobility);  }
+  .b-relax     { background: rgba(234,88,12,.12);  color: var(--relax);     }
+  .b-rest      { background: rgba(100,116,139,.12);color: var(--rest);      }
+
+  .ex-name   { font-size: 1.45rem; font-weight: 700; margin-bottom: 5px; line-height: 1.2; }
+  .ex-target { font-size: 0.75rem; color: var(--muted); margin-bottom: 11px; }
+  .ex-desc   {
+    font-size: 0.85rem; color: #4a4440; line-height: 1.55;
+    background: var(--surface2); border-radius: 8px; padding: 11px 14px; text-align: left;
+  }
+
+  /* ── Next up ── */
+  .next-row {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--r);
+    padding: 12px 16px; display: flex; align-items: center; gap: 10px;
+  }
+  .next-label { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.6px; white-space: nowrap; }
+  .next-name  { font-size: 0.9rem; font-weight: 600; }
+  .next-dur   { font-size: 0.78rem; color: var(--muted); margin-left: auto; white-space: nowrap; }
+
+  /* ── Controls ── */
+  .controls { display: flex; gap: 10px; }
+  .btn {
+    flex: 1; padding: 13px 10px; border: none; border-radius: 10px;
+    font-size: 0.88rem; font-weight: 600; cursor: pointer;
+    transition: opacity .15s, transform .1s;
+  }
+  .btn:active { transform: scale(0.96); }
+  .btn-main { background: var(--strengthen); color: #ffffff; font-size: 1rem; }
+  .btn-sec  { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
+
+  /* ── Progress bar ── */
+  .progress-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--r); padding: 12px 16px;
+  }
+  .prog-header {
+    display: flex; justify-content: space-between; font-size: 0.73rem; color: var(--muted); margin-bottom: 7px;
+  }
+  .prog-bar-bg   { background: var(--surface2); border-radius: 3px; height: 5px; }
+  .prog-bar-fill { height: 100%; border-radius: 3px; background: var(--strengthen); transition: width .5s ease; }
+
+  /* ── Exercise list ── */
+  .ex-list-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--r); overflow: hidden;
+  }
+  .ex-list-header {
+    padding: 11px 16px; font-size: 0.7rem; font-weight: 700;
+    color: var(--muted); text-transform: uppercase; letter-spacing: 0.7px;
+    border-bottom: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .ex-list-hint { font-weight: 400; font-size: 0.68rem; opacity: 0.7; }
+
+  .ex-row {
+    display: flex; align-items: center; gap: 11px;
+    padding: 10px 16px; cursor: pointer;
+    border-bottom: 1px solid var(--border);
+    transition: background 0.12s;
+    position: relative;
+  }
+  .ex-row:last-child { border-bottom: none; }
+  .ex-row:hover { background: rgba(0,0,0,0.03); }
+
+  /* left-edge accent bar */
+  .ex-row::before {
+    content: '';
+    position: absolute; left: 0; top: 0; bottom: 0; width: 3px;
+    border-radius: 0 2px 2px 0;
+    background: transparent;
+    transition: background 0.2s;
+  }
+  .ex-row.is-active::before  { background: var(--strengthen); }
+  .ex-row.is-done::before    { background: var(--stretch); }
+
+  .ex-row.is-active { background: rgba(37,99,235,0.06); }
+  .ex-row.is-done   { opacity: 0.45; }
+  .ex-row.is-done:hover { opacity: 0.65; background: rgba(0,0,0,0.02); }
+
+  .row-num {
+    font-size: 0.68rem; color: var(--muted); width: 18px;
+    text-align: right; flex-shrink: 0; font-variant-numeric: tabular-nums;
+  }
+  .row-pip {
+    width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;
+  }
+  .row-info { flex: 1; min-width: 0; }
+  .row-name {
+    font-size: 0.87rem; font-weight: 600;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .row-target {
+    font-size: 0.71rem; color: var(--muted);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    margin-top: 1px;
+  }
+  .row-right { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; flex-shrink: 0; }
+  .row-dur  { font-size: 0.73rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .row-check { font-size: 0.75rem; color: var(--stretch); }
+
+  /* active row number becomes a play icon */
+  .ex-row.is-active .row-num::after { content: '▶'; font-size: 0.6rem; }
+  .ex-row.is-active .row-num-inner  { display: none; }
+  .ex-row:not(.is-active) .row-num-inner { display: inline; }
+
+  /* ── Done screen ── */
+  #done {
+    display: none; text-align: center; padding: 30px 20px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--r);
+  }
+  .done-icon  { font-size: 3.5rem; margin-bottom: 14px; }
+  .done-title { font-size: 1.6rem; font-weight: 800; margin-bottom: 6px; }
+  .done-sub   { color: var(--muted); margin-bottom: 22px; font-size: 0.9rem; }
+  #done .btn  { max-width: 180px; margin: 0 auto; display: block; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Desk Exercise Routine</h1>
+  <p>15 minutes &middot; strengthen &amp; release</p>
+</header>
+
+<div class="container" id="app">
+
+  <!-- Timer card -->
+  <div class="timer-card" id="timerCard">
+    <div class="ring-wrap">
+      <svg width="160" height="160" viewBox="0 0 160 160">
+        <circle class="ring-bg" cx="80" cy="80" r="70"/>
+        <circle class="ring-fg" id="ringFg" cx="80" cy="80" r="70"/>
+      </svg>
+      <div class="ring-text">
+        <div class="ring-seconds" id="dispSeconds">--</div>
+        <div class="ring-unit">seconds</div>
+      </div>
+    </div>
+    <div class="ex-badge b-mobility" id="badge">Mobility</div>
+    <div class="ex-name"   id="exName">Ready to start?</div>
+    <div class="ex-target" id="exTarget">Select an exercise below or press Start</div>
+    <div class="ex-desc"   id="exDesc">A 15-minute routine designed for desk workers. It strengthens your glutes, core, and upper back, while releasing tight hip flexors, chest, and hamstrings. You need only a yoga mat.</div>
+  </div>
+
+  <!-- Next up -->
+  <div class="next-row">
+    <span class="next-label">Next</span>
+    <span class="next-name" id="nextName">—</span>
+    <span class="next-dur"  id="nextDur">—</span>
+  </div>
+
+  <!-- Controls -->
+  <div class="controls">
+    <button class="btn btn-main" id="btnStart" onclick="togglePlay()">▶&nbsp; Start</button>
+    <button class="btn btn-sec"  onclick="skipCurrent()">Skip ▶▶</button>
+    <button class="btn btn-sec"  onclick="resetAll()">↺ Reset</button>
+  </div>
+
+  <!-- Progress bar -->
+  <div class="progress-card">
+    <div class="prog-header">
+      <span id="progLabel">Exercise 1 / 18</span>
+      <span id="timeLeft">—</span>
+    </div>
+    <div class="prog-bar-bg"><div class="prog-bar-fill" id="progFill" style="width:0%"></div></div>
+  </div>
+
+  <!-- Full exercise list -->
+  <div class="ex-list-card">
+    <div class="ex-list-header">
+      All Exercises
+      <span class="ex-list-hint">Click any to jump</span>
+    </div>
+    <div id="exList"></div>
+  </div>
+
+</div>
+
+<!-- Done screen (hidden) -->
+<div class="container">
+  <div id="done">
+    <div class="done-icon">🎉</div>
+    <div class="done-title">All done!</div>
+    <div class="done-sub">Great work. Your body thanks you.</div>
+    <button class="btn btn-main" onclick="resetAll()">↺ Go again</button>
+  </div>
+</div>
+
+<script>
+const TRANSITION = 5;
+
+const EX = [
+  { name:"Neck Rolls",               type:"mobility",  dur:60, target:"Neck tension & upper traps",        desc:"Slowly roll your head in full circles — 5 clockwise, then 5 counter-clockwise. Move gently; never force the range. Breathe throughout." },
+  { name:"Cat-Cow",                  type:"mobility",  dur:60, target:"Spinal mobility & lower back",      desc:"Hands and knees, wrists under shoulders. Arch up toward ceiling on exhale (cat), then let belly drop and look forward on inhale (cow). Let the movement be fluid." },
+  { name:"Child's Pose",             type:"stretch",   dur:45, target:"Hip flexors, lower back & shoulders",desc:"Sit back on your heels and reach both arms forward on the mat. Let your forehead rest down. Breathe deeply into your lower back and hold the stretch." },
+  { name:"Thoracic Rotation — Left", type:"mobility",  dur:30, target:"Mid-back & thoracic spine",         desc:"Sit cross-legged. Place your right hand on your left knee and left hand behind you on the mat. Rotate your torso gently to the left and hold." },
+  { name:"Thoracic Rotation — Right",type:"mobility",  dur:30, target:"Mid-back & thoracic spine",         desc:"Sit cross-legged. Place your left hand on your right knee and right hand behind you on the mat. Rotate your torso gently to the right and hold." },
+  { name:"Hip Flexor Stretch — Left",type:"stretch",   dur:45, target:"Hip flexors & iliopsoas",           desc:"Kneeling lunge: right foot forward, left knee on the mat. Shift your hips forward until you feel a stretch at the front of the left hip. Keep your chest tall and squeeze the left glute." },
+  { name:"Hip Flexor Stretch — Right",type:"stretch",  dur:45, target:"Hip flexors & iliopsoas",           desc:"Kneeling lunge: left foot forward, right knee on the mat. Shift your hips forward until you feel a stretch at the front of the right hip. Keep your chest tall and squeeze the right glute." },
+  { name:"Glute Bridge",             type:"strengthen",dur:60, target:"Glutes, hamstrings & lower back",   desc:"Lie on your back, knees bent, feet flat on the mat hip-width apart. Drive hips up, squeeze your glutes hard at the top, hold 2 seconds, then lower slowly. Keep repeating." },
+  { name:"Clamshells — Left side",   type:"strengthen",dur:45, target:"Hip abductors & glute medius",      desc:"Lie on your right side, knees bent to about 45°, feet stacked. Keeping feet together, lift your top (left) knee as high as you can without rolling your hips. Lower slowly and repeat." },
+  { name:"Clamshells — Right side",  type:"strengthen",dur:45, target:"Hip abductors & glute medius",      desc:"Lie on your left side, knees bent to about 45°, feet stacked. Keeping feet together, lift your top (right) knee as high as you can without rolling your hips. Lower slowly and repeat." },
+  { name:"Dead Bug",                 type:"strengthen",dur:60, target:"Deep core & anti-rotation",         desc:"Lie on your back, arms pointing to the ceiling, knees at 90° in the air. Slowly lower your right arm and left leg toward the mat while pressing your lower back flat. Return and alternate sides." },
+  { name:"Bird Dog",                 type:"strengthen",dur:60, target:"Core stability, glutes & lower back",desc:"Hands and knees, neutral spine. Extend your right arm forward and left leg back simultaneously. Hold 3 seconds keeping hips level, then switch sides. No rotation in the hips." },
+  { name:"Prone T-Raise",            type:"strengthen",dur:50, target:"Rhomboids, lower traps & upper back",desc:"Lie face down, arms out in a T-shape with thumbs pointing up. Lift your arms off the mat, squeezing your shoulder blades together. Hold 2 seconds at the top, then lower. Keep your neck long." },
+  { name:"Chest Opener",             type:"stretch",   dur:40, target:"Chest, pecs & anterior shoulders",  desc:"Sit or stand tall. Clasp your hands behind your head and open your elbows wide, gently drawing shoulder blades together. Feel the opening across your chest and hold." },
+  { name:"Hamstring Stretch — Left", type:"stretch",   dur:40, target:"Hamstrings & sciatic nerve",        desc:"Lie on your back. Bring your left leg straight up, holding behind the calf or thigh. Keep the right leg flat on the mat and gently flex the foot. Breathe and hold." },
+  { name:"Hamstring Stretch — Right",type:"stretch",   dur:40, target:"Hamstrings & sciatic nerve",        desc:"Lie on your back. Bring your right leg straight up, holding behind the calf or thigh. Keep the left leg flat on the mat and gently flex the foot. Breathe and hold." },
+  { name:"Chin Tucks",               type:"strengthen",dur:35, target:"Deep neck flexors & posture",        desc:"Sit tall. Gently draw your chin straight back — creating a 'double chin' without tilting your head. Hold 3 seconds, then release. This strengthens the muscles weakened by forward-head posture." },
+  { name:"Deep Breathing",           type:"relax",     dur:45, target:"Nervous system & full-body relaxation",desc:"Lie flat on your back, arms by your sides. Inhale slowly for 4 counts, hold for 4, exhale for 6. Let your body sink into the mat. You've completed the routine — well done!" }
+];
+
+// ── State ──────────────────────────────────────────────────────────────────
+let idx       = 0;
+let timeLeft  = 0;
+let inTransit = false;
+let running   = false;
+let started   = false;   // has the session ever started?
+let intervalId= null;
+let audioCtx  = null;
+
+const R   = 70;
+const CIR = 2 * Math.PI * R;
+
+// ── Audio ──────────────────────────────────────────────────────────────────
+function getCtx() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  return audioCtx;
+}
+function tone(freq, dur, vol = 0.45) {
+  try {
+    const ctx = getCtx();
+    const osc = ctx.createOscillator(), g = ctx.createGain();
+    osc.connect(g); g.connect(ctx.destination);
+    osc.type = 'sine'; osc.frequency.value = freq;
+    g.gain.setValueAtTime(vol, ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur/1000);
+    osc.start(); osc.stop(ctx.currentTime + dur/1000);
+  } catch(_) {}
+}
+function beepCountdown()  { tone(660, 90, 0.3); }
+function beepTransition() { tone(880,160,.45); setTimeout(()=>tone(880,160,.45),220); }
+function beepStart()      { tone(880,100,.4); setTimeout(()=>tone(1100,100,.4),140); setTimeout(()=>tone(1320,200,.5),280); }
+
+// ── Ring ───────────────────────────────────────────────────────────────────
+const typeColor = { stretch:'#16a34a', strengthen:'#2563eb', mobility:'#7c3aed', relax:'#ea580c', rest:'#94a3b8' };
+
+function setRing(frac, type) {
+  const el = document.getElementById('ringFg');
+  const offset = CIR * (1 - Math.max(0, Math.min(1, frac)));
+  el.style.strokeDasharray  = CIR;
+  el.style.strokeDashoffset = offset;
+  el.style.stroke = typeColor[type] || typeColor.rest;
+}
+
+// ── Exercise list ──────────────────────────────────────────────────────────
+function buildExList() {
+  const wrap = document.getElementById('exList');
+  wrap.innerHTML = '';
+  EX.forEach((e, i) => {
+    const row = document.createElement('div');
+    row.className = 'ex-row';
+    row.id = `row${i}`;
+    row.onclick = () => jumpTo(i);
+    row.innerHTML = `
+      <div class="row-num"><span class="row-num-inner">${i+1}</span></div>
+      <div class="row-pip" style="background:${typeColor[e.type]}"></div>
+      <div class="row-info">
+        <div class="row-name">${e.name}</div>
+        <div class="row-target">${e.target}</div>
+      </div>
+      <div class="row-right">
+        <div class="row-dur">${e.dur}s</div>
+        <div class="row-check" id="check${i}"></div>
+      </div>`;
+    wrap.appendChild(row);
+  });
+}
+
+function refreshExList() {
+  EX.forEach((_, i) => {
+    const row   = document.getElementById(`row${i}`);
+    const check = document.getElementById(`check${i}`);
+    if (!row) return;
+    row.className = 'ex-row';
+    check.textContent = '';
+    if (i < idx) {
+      row.classList.add('is-done');
+      check.textContent = '✓';
+    } else if (i === idx && !inTransit) {
+      row.classList.add('is-active');
+    }
+  });
+}
+
+// ── Jump to exercise ───────────────────────────────────────────────────────
+function jumpTo(i) {
+  if (i >= EX.length) return;
+  const wasRunning = running;
+  if (running) { clearInterval(intervalId); running = false; }
+
+  idx       = i;
+  inTransit = false;
+  timeLeft  = EX[i].dur;
+
+  // If the session hadn't started yet, mark it as started so the timer is live
+  if (!started) { started = true; }
+
+  if (wasRunning) {
+    running    = true;
+    intervalId = setInterval(tick, 1000);
+    document.getElementById('btnStart').textContent = '⏸  Pause';
+  } else {
+    // paused or pre-start: show the selected exercise, keep paused
+    document.getElementById('btnStart').textContent = started ? '▶  Resume' : '▶  Start';
+  }
+
+  renderFull();
+  // scroll timer card into view smoothly
+  document.getElementById('timerCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// ── Time helpers ───────────────────────────────────────────────────────────
+function calcRemaining() {
+  let r = timeLeft;
+  const futureStart = inTransit ? idx : idx + 1;
+  for (let i = futureStart; i < EX.length; i++) r += EX[i].dur + TRANSITION;
+  return r;
+}
+function fmtTime(s) {
+  const m = Math.floor(s/60), ss = s%60;
+  return `${m}:${String(ss).padStart(2,'0')}`;
+}
+
+// ── Render ─────────────────────────────────────────────────────────────────
+function renderFull() {
+  if (idx >= EX.length) { showDone(); return; }
+  const ex = EX[idx];
+
+  if (inTransit) {
+    document.getElementById('badge').className    = 'ex-badge b-rest';
+    document.getElementById('badge').textContent  = 'Get ready';
+    document.getElementById('exName').textContent  = ex.name;
+    document.getElementById('exTarget').textContent= ex.target;
+    document.getElementById('exDesc').textContent  = ex.desc;
+    setRing(timeLeft / TRANSITION, 'rest');
+  } else {
+    document.getElementById('badge').className    = 'ex-badge b-' + ex.type;
+    document.getElementById('badge').textContent  = ex.type.charAt(0).toUpperCase() + ex.type.slice(1);
+    document.getElementById('exName').textContent  = ex.name;
+    document.getElementById('exTarget').textContent= ex.target;
+    document.getElementById('exDesc').textContent  = ex.desc;
+    setRing(timeLeft / ex.dur, ex.type);
+  }
+
+  document.getElementById('dispSeconds').textContent = String(timeLeft).padStart(2,'0');
+
+  // Next up
+  const ni = inTransit ? idx : idx + 1;
+  if (ni < EX.length) {
+    document.getElementById('nextName').textContent = EX[ni].name;
+    document.getElementById('nextDur').textContent  = EX[ni].dur + 's';
+  } else {
+    document.getElementById('nextName').textContent = 'Last one!';
+    document.getElementById('nextDur').textContent  = '';
+  }
+
+  // Progress
+  document.getElementById('progLabel').textContent = `Exercise ${idx+1} / ${EX.length}`;
+  const total   = EX.reduce((s,e) => s + e.dur + TRANSITION, 0);
+  const elapsed = total - calcRemaining();
+  document.getElementById('progFill').style.width = Math.min(100, elapsed/total*100) + '%';
+  document.getElementById('timeLeft').textContent = fmtTime(calcRemaining()) + ' left';
+
+  refreshExList();
+}
+
+function renderIdle() {
+  const ex = EX[0];
+  document.getElementById('badge').className    = 'ex-badge b-' + ex.type;
+  document.getElementById('badge').textContent  = ex.type.charAt(0).toUpperCase() + ex.type.slice(1);
+  document.getElementById('exName').textContent  = ex.name;
+  document.getElementById('exTarget').textContent= 'Select an exercise below or press Start';
+  document.getElementById('exDesc').textContent  = ex.desc;
+  document.getElementById('dispSeconds').textContent = String(ex.dur).padStart(2,'0');
+  document.getElementById('nextName').textContent = EX[1].name;
+  document.getElementById('nextDur').textContent  = EX[1].dur + 's';
+  document.getElementById('progLabel').textContent = `Exercise 1 / ${EX.length}`;
+  const total = EX.reduce((s,e) => s + e.dur + TRANSITION, 0);
+  document.getElementById('timeLeft').textContent = fmtTime(total) + ' left';
+  document.getElementById('progFill').style.width = '0%';
+  setRing(1, ex.type);
+  refreshExList();
+}
+
+// ── Tick ───────────────────────────────────────────────────────────────────
+function tick() {
+  timeLeft--;
+  if (timeLeft <= 3 && timeLeft > 0) beepCountdown();
+  renderFull();
+  if (timeLeft <= 0) advance();
+}
+
+function advance() {
+  if (inTransit) {
+    inTransit = false;
+    timeLeft  = EX[idx].dur;
+    beepStart();
+    renderFull(); return;
+  }
+  idx++;
+  if (idx >= EX.length) {
+    clearInterval(intervalId); running = false;
+    beepStart();
+    setTimeout(showDone, 600); return;
+  }
+  inTransit = true;
+  timeLeft  = TRANSITION;
+  beepTransition();
+  renderFull();
+}
+
+// ── Controls ───────────────────────────────────────────────────────────────
+function togglePlay() {
+  getCtx();
+  if (running) {
+    clearInterval(intervalId); running = false;
+    document.getElementById('btnStart').textContent = '▶  Resume';
+    return;
+  }
+  if (!started) {
+    started  = true;
+    timeLeft = timeLeft > 0 ? timeLeft : EX[idx].dur;
+    beepStart();
+  }
+  running    = true;
+  intervalId = setInterval(tick, 1000);
+  document.getElementById('btnStart').textContent = '⏸  Pause';
+  renderFull();
+}
+
+function skipCurrent() {
+  if (idx >= EX.length) return;
+  const wasRunning = running;
+  if (running) { clearInterval(intervalId); running = false; }
+
+  if (inTransit) { inTransit = false; timeLeft = EX[idx].dur; }
+  else {
+    idx++;
+    if (idx >= EX.length) { showDone(); return; }
+    inTransit = false; timeLeft = EX[idx].dur;
+  }
+
+  if (wasRunning) {
+    running    = true;
+    intervalId = setInterval(tick, 1000);
+    document.getElementById('btnStart').textContent = '⏸  Pause';
+  }
+  renderFull();
+}
+
+function resetAll() {
+  clearInterval(intervalId);
+  running = false; started = false;
+  idx = 0; timeLeft = 0; inTransit = false;
+  document.getElementById('btnStart').textContent = '▶  Start';
+  document.getElementById('app').style.display   = 'flex';
+  document.getElementById('done').style.display  = 'none';
+  renderIdle();
+}
+
+function showDone() {
+  clearInterval(intervalId); running = false;
+  document.getElementById('app').style.display  = 'none';
+  document.getElementById('done').style.display = 'block';
+}
+
+// ── Init ───────────────────────────────────────────────────────────────────
+buildExList();
+renderIdle();
+</script>
+</body>
+</html>
